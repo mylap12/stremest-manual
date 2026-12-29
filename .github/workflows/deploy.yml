@@ -3,9 +3,8 @@ name: Build and deploy StreamEast to GitHub Pages
 on:
   push:
     branches: [main]
-  schedule:
-    # Rebuild schedules, match pages and sitemap.xml from ReedStreams every 15 minutes.
-    - cron: "*/15 * * * *"
+  # Scheduled rebuilds are triggered externally by cron-job.org through the
+  # GitHub workflow_dispatch API. No native GitHub Actions schedule is used.
   workflow_dispatch:
 
 permissions:
