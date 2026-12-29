@@ -386,15 +386,44 @@ describe("settings: generated files and loader", () => {
       generatedFrom: "site.settings.yml",
       head: ['<meta name="x" content="y">'],
       body_start: [],
-      body_end: [
-        '<script src="https://ads.example/p.js"></script>',
-        "<script>_histats.track();</script>",
-        "<script>custom();</script>"
-      ]
+      body_end: ["<script>_histats.track();</script>", "<script>custom();</script>"],
+      popunder: {
+        placement: "body_end",
+        code: '<script src="https://ads.example/p.js"></script>'
+      }
     });
+    expect(scripts.body_end).not.toContain('<script src="https://ads.example/p.js"></script>');
     // The public settings module must never contain raw third-party snippets.
     expect(sourceFiles["src/generated/site.json"]).not.toContain("ads.example");
     expect(sourceFiles["src/generated/site.json"]).not.toContain("_histats");
+  });
+
+  it("keeps pop-under separate from sitewide scripts and emits null when disabled", () => {
+    const enabled = normalizeSettings({
+      ...baseSettings(),
+      popunder: { enabled: true, placement: "head", code: "<script>popUnder();</script>" },
+      histats: { enabled: true, placement: "head", code: "<script>histats();</script>" },
+      custom_scripts: { head: '<meta name="verify" content="1">', body_start: "", body_end: "" }
+    });
+    const enabledScripts = JSON.parse(generatedSourceFiles(enabled)["src/generated/scripts.json"]);
+    expect(enabledScripts.popunder).toEqual({ placement: "head", code: "<script>popUnder();</script>" });
+    expect(enabledScripts.head).toEqual(["<script>histats();</script>", '<meta name="verify" content="1">']);
+    expect(enabledScripts.body_start).toEqual([]);
+    expect(enabledScripts.body_end).toEqual([]);
+
+    const disabled = normalizeSettings({
+      ...baseSettings(),
+      popunder: { enabled: false, placement: "body_end", code: "<script>popUnder();</script>" }
+    });
+    const disabledScripts = JSON.parse(generatedSourceFiles(disabled)["src/generated/scripts.json"]);
+    expect(disabledScripts.popunder).toBeNull();
+    expect(disabledScripts).toEqual({
+      generatedFrom: "site.settings.yml",
+      head: [],
+      body_start: [],
+      body_end: [],
+      popunder: null
+    });
   });
 
   it("loads the active YAML file, honors STREAMEAST_SETTINGS_FILE and reports readable errors", () => {

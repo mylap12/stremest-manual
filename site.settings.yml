@@ -35,6 +35,7 @@ homepage:
 # Paste the complete snippet from your ad network inside `code`.
 # It is injected only when `enabled` is true and the code is not empty.
 # placement: head | body_start | body_end
+# Pop-under code is never injected on the homepage; it runs on all other pages.
 popunder:
   enabled: true
   placement: body_end

@@ -124,9 +124,10 @@ for (const [file, target] of redirectChecks) {
   if (!html.includes("noindex")) fail(`alias redirect ${file} should be noindex`);
 }
 
-// Custom scripts from site.settings.yml: every enabled snippet must appear on
-// every rendered page in its chosen placement, disabled snippets and unused
-// custom scripts must stay out of the output, and snippets must never leak into
+// Custom scripts from site.settings.yml: enabled Histats/custom snippets must
+// appear on every rendered page in their chosen placement, while enabled
+// pop-under must appear on every rendered page EXCEPT the homepage. Disabled
+// snippets must stay out of the output, and snippets must never leak into
 // client JavaScript bundles.
 const { readdir } = await import("node:fs/promises");
 async function findHtmlFiles(dir) {
@@ -166,9 +167,16 @@ for (const file of htmlFiles) {
   renderedPages += 1;
   const rel = path.relative(dist, file).replace(/\\/gu, "/");
   const normalizedHtml = normalizeForMatch(html);
-  if (rel === "index.html") homepage = normalizedHtml;
+  const isHomepage = rel === "index.html";
+  if (isHomepage) homepage = normalizedHtml;
 
   for (const entry of settings.scriptEntries) {
+    if (entry.name === "popunder" && isHomepage) {
+      if (normalizedHtml.includes(normalizeForMatch(entry.code))) {
+        fail("enabled popunder script must not be injected into the homepage (index.html)");
+      }
+      continue;
+    }
     const region = normalizeForMatch(placementRegion(html, entry.placement));
     if (!region.includes(normalizeForMatch(entry.code))) {
       fail(`enabled ${entry.name} script (${entry.placement}) is missing from ${rel}`);

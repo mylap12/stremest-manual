@@ -271,11 +271,21 @@ export function generatedSourceFiles(settings) {
     homepage: settings.homepage,
     flags: settings.flags
   };
+  // Pop-under is emitted separately so BaseLayout can exclude it from the
+  // homepage while Histats and custom snippets stay sitewide.
+  const pageScripts = { head: [], body_start: [], body_end: [] };
+  for (const entry of settings.scriptEntries) {
+    if (entry.name === "popunder") continue;
+    pageScripts[entry.placement].push(entry.code);
+  }
   const scripts = {
     generatedFrom: "site.settings.yml",
-    head: settings.scripts.head,
-    body_start: settings.scripts.body_start,
-    body_end: settings.scripts.body_end
+    head: pageScripts.head,
+    body_start: pageScripts.body_start,
+    body_end: pageScripts.body_end,
+    popunder: settings.popunder.enabled
+      ? { placement: settings.popunder.placement, code: settings.popunder.code }
+      : null
   };
   return {
     "src/generated/site.json": JSON.stringify(site, null, 2) + "\n",
