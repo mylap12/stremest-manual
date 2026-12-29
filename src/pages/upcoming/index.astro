@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ScheduleBoard from "../../components/ScheduleBoard.astro";
+import { getMatchesData } from "../../lib/data.server";
+import { matchStatus } from "../../lib/format";
+import { baseNodes, breadcrumbNode, leagueItemList, webPageNode, type Crumb } from "../../lib/schema";
+import { canonicalUrl } from "../../lib/site";
+
+const path = "/upcoming/";
+const canonical = canonicalUrl(path);
+const title = "Upcoming Sports Games & Start Times | StreamEast";
+const description =
+  "Plan ahead with the StreamEast upcoming sports schedule. See start times in ET, live countdowns and match pages for upcoming NFL, NBA, soccer, UFC and more.";
+const { matches, fetchedAt } = await getMatchesData();
+const upcomingMatches = matches.filter((match) => matchStatus(match, Date.now()) === "upcoming");
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Upcoming", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const list = leagueItemList(upcomingMatches, canonical, "Upcoming sports on StreamEast");
+const webpage = webPageNode({
+  type: "CollectionPage",
+  canonical,
+  name: title,
+  description,
+  dateModified: new Date(fetchedAt).toISOString().slice(0, 10),
+  breadcrumb,
+  mainEntity: { "@id": list["@id"] as string }
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage, list];
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} currentPath={path}>
+  <section class="page-hero page-hero--compact">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="page-hero__copy">
+        <p class="eyebrow eyebrow--red">Plan your next watch</p>
+        <h1>Upcoming Sports Games &amp; Start Times</h1>
+        <p class="page-hero__lead">
+          Every event that has not started yet, ordered by its next start time. Each card shows the date and time in
+          Eastern Time with a live countdown, so you know exactly when to open the match page.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Upcoming sports schedule">
+    <div class="container">
+      <ScheduleBoard
+        mode="upcoming"
+        matches={matches}
+        fetchedAt={fetchedAt}
+        showTabs={false}
+        emptyTitle="No upcoming events are listed yet"
+        emptyText="The feed does not currently include any future events. Check the full schedule for recently finished games or come back soon."
+      />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="upcoming-notes-title">
+    <div class="container narrow prose">
+      <p class="eyebrow eyebrow--red">Before the whistle</p>
+      <h2 id="upcoming-notes-title">How countdowns and start times work</h2>
+      <p>
+        Countdown timers use each event's scheduled start time from the ReedStreams feed and update every second. All
+        listed times are shown in Eastern Time (ET), no matter where you are watching from. When a countdown reaches
+        zero, the auto-refresh will move the event onto the live board.
+      </p>
+      <p>
+        Stream sources are often added closer to the start of an event. Open the match page when the countdown ends to
+        see the servers that are available. You can also browse <a href="/live/">what is live now</a> or filter by
+        sport in the <a href="/league/">league directory</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

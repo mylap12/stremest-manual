@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { baseNodes, webPageNode } from "../../lib/schema";
+import { canonicalUrl, LEGAL_LAST_UPDATED } from "../../lib/site";
+
+const path = "/watch/";
+const canonical = canonicalUrl(path);
+const title = "Watch Live Match | StreamEast";
+const description =
+  "Live fallback player for StreamEast matches that were added or changed after the latest page build. Noindex utility page.";
+const webpage = webPageNode({
+  canonical,
+  name: title,
+  description,
+  dateModified: LEGAL_LAST_UPDATED
+});
+const schemaNodes = [...baseNodes(), webpage];
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} noindex currentPath={path} bodyClass="watch-page">
+  <div data-watch-root>
+    <div class="container watch-shell">
+      <div class="match-empty">
+        <div class="watch-spinner" aria-hidden="true"></div>
+        <h1>Loading match…</h1>
+        <p>Fetching the latest schedule and stream sources from ReedStreams.</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../../scripts/watch";
+</script>

@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { FEATURED_LEAGUES } from "../../lib/leagues";
+import { baseNodes, breadcrumbNode, webPageNode, type Crumb } from "../../lib/schema";
+import { canonicalUrl } from "../../lib/site";
+
+const path = "/search/";
+const canonical = canonicalUrl(path);
+const title = "Search Teams, Leagues & Matches | StreamEast";
+const description = "Search the StreamEast schedule for teams, leagues and upcoming or live matches.";
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Search", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const webpage = webPageNode({
+  type: "SearchResultsPage",
+  canonical,
+  name: title,
+  description,
+  breadcrumb
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage];
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} currentPath={path} noindex>
+  <section class="page-hero page-hero--compact">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="page-hero__copy">
+        <p class="eyebrow eyebrow--red">Find your game</p>
+        <h1>Search StreamEast</h1>
+        <p class="page-hero__lead">
+          Search the current schedule for a team, league or event. Start typing a name such as “Lakers”, “Premier
+          League”, “UFC” or “Duke”.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Search">
+    <div class="container narrow">
+      <form class="search-page-form" role="search" data-search-page-form>
+        <label class="sr-only" for="search-page-input">Search for a team, league or match</label>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="search-page-input"
+          name="q"
+          type="search"
+          placeholder="Search teams or leagues…"
+          autocomplete="off"
+          spellcheck="false"
+          data-search-page-input
+        />
+        <button class="btn btn--red" type="submit">Search</button>
+      </form>
+
+      <p class="search-status" data-search-page-status aria-live="polite">Type a team, league or event to search the StreamEast schedule.</p>
+      <div class="search-results" data-search-page-results></div>
+
+      <div class="search-empty" data-search-page-empty hidden>
+        <h2>No matches found</h2>
+        <p>Try a different spelling, search for a team city, or open one of the league pages below.</p>
+      </div>
+
+      <div class="search-suggest" aria-labelledby="search-suggest-title">
+        <h2 id="search-suggest-title">Popular league pages</h2>
+        <div class="quick-nav__links">
+          {
+            FEATURED_LEAGUES.filter((league) => league.slug !== "other").map((league) => (
+              <a class="quick-nav__link" href={`/league/${league.slug}/`}>{league.name}</a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../../scripts/search";
+</script>

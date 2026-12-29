@@ -1,0 +1,63 @@
+# ============================================================================
+# StreamEast site settings
+# ----------------------------------------------------------------------------
+# Edit this file, commit it to the main branch, and GitHub Actions will rebuild
+# and deploy the complete site (homepage title/meta/dates, canonicals, schema,
+# sitemap, robots.txt, CNAME, privacy text and any enabled scripts).
+#
+# Do not add secrets here: everything in this file ends up in the public site.
+# ============================================================================
+
+# Production hostname only - no https://, no trailing slash and no path.
+# Use the exact host you want in canonicals, e.g. example.com or www.example.com.
+domain: streameast.directory
+
+# Public contact email used on Contact, About, Privacy, DMCA and schema.org.
+contact_email: admin@streameast.directory
+
+# ----------------------------------------------------------------------------
+# Homepage title, meta description and article/update dates
+# ----------------------------------------------------------------------------
+# Used on the homepage only: <title>, meta description, Open Graph/Twitter
+# tags, WebPage schema and the three article/OG time meta tags.
+# published_time / modified_time: YYYY-MM-DD
+# updated_time: ISO 8601 date-time with timezone
+homepage:
+  title: "StreamEast - Live Sports Streaming NBA, NFL, Boxing & More"
+  meta_description: "StreamEast offers free live sports streaming in HD. Watch NFL, NBA, NHL, UFC, soccer, and more. No sign-ups, no subscriptions, just live sports action."
+  published_time: "2026-12-29"
+  modified_time: "2026-12-29"
+  updated_time: "2026-12-29T15:30:36+00:00"
+
+# ----------------------------------------------------------------------------
+# Pop-under advertising
+# ----------------------------------------------------------------------------
+# Paste the complete snippet from your ad network inside `code`.
+# It is injected only when `enabled` is true and the code is not empty.
+# placement: head | body_start | body_end
+popunder:
+  enabled: false
+  placement: body_end
+  code: |
+    <!-- Paste your pop-under ad code here. Replace this comment and set enabled: true to activate it. -->
+
+# ----------------------------------------------------------------------------
+# Histats tracking
+# ----------------------------------------------------------------------------
+# Paste your full Histats snippet (including <script> and <noscript> parts).
+# It is injected only when `enabled` is true and the code is not empty.
+# placement: head | body_start | body_end
+histats:
+  enabled: false
+  placement: body_end
+  code: |
+    <!-- Paste your full Histats tracking code here. Replace this comment and set enabled: true to activate it. -->
+
+# ----------------------------------------------------------------------------
+# Optional extra snippets (cookie consent banner, verification meta tags, etc.)
+# Leave empty when not used. Raw HTML/JavaScript is inserted on every page.
+# ----------------------------------------------------------------------------
+custom_scripts:
+  head: ""
+  body_start: ""
+  body_end: ""

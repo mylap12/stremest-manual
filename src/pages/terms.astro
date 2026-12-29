@@ -1,0 +1,144 @@
+---
+import LegalLayout from "../layouts/LegalLayout.astro";
+import { baseNodes, breadcrumbNode, webPageNode, type Crumb } from "../lib/schema";
+import { canonicalUrl, LEGAL_LAST_UPDATED, SITE } from "../lib/site";
+
+const path = "/terms/";
+const canonical = canonicalUrl(path);
+const title = "Terms of Use | StreamEast";
+const description =
+  "Read the StreamEast Terms of Use covering acceptable use of the site, third-party streams and links, disclaimers, liability and copyright complaints.";
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Terms of Use", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const webpage = webPageNode({
+  type: "WebPage",
+  canonical,
+  name: title,
+  description,
+  dateModified: LEGAL_LAST_UPDATED,
+  breadcrumb
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage];
+const updatedLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  year: "numeric",
+  month: "long",
+  day: "numeric"
+}).format(new Date(`${LEGAL_LAST_UPDATED}T00:00:00Z`));
+---
+
+<LegalLayout
+  title={title}
+  description={description}
+  path={path}
+  h1="Terms of Use"
+  lead="These terms govern your use of StreamEast. By browsing the site, you agree to them. Please read them alongside our Privacy Policy and DMCA Policy."
+  updatedLabel={updatedLabel}
+  crumbs={crumbs}
+  schemaNodes={schemaNodes}
+>
+  <p class="legal-intro">
+    These Terms of Use (“Terms”) apply to {SITE.host} and any related StreamEast pages that link to them. If you do
+    not agree with these Terms, please do not use the site.
+  </p>
+
+  <h2>1. What StreamEast is</h2>
+  <p>
+    StreamEast provides sports schedules, league pages, match information and a guide to available stream sources. We
+    are not a broadcaster or a video hosting service. Video playback, where offered, is supplied by independent
+    third-party providers and embedded or linked for convenience. We do not control those providers, their streams or
+    their availability.
+  </p>
+
+  <h2>2. Use of the site</h2>
+  <p>
+    You may browse StreamEast for personal, non-commercial use. You agree not to:
+  </p>
+  <ul>
+    <li>copy, scrape, republish or resell substantial parts of the site without written permission;</li>
+    <li>interfere with the site’s operation, security or availability, or attempt to bypass technical protections;</li>
+    <li>use automated tools in a way that imposes an unreasonable load on the site or its data providers;</li>
+    <li>use the site for unlawful purposes or in breach of any rights of others; or</li>
+    <li>misrepresent an association between you and StreamEast.</li>
+  </ul>
+
+  <h2>3. Third-party content and links</h2>
+  <p>
+    Stream pages contain links to and embeds from third-party services, including stream providers, Telegram and
+    Discord. Those services are governed by their own terms and privacy policies. We do not endorse and are not
+    responsible for third-party content, advertising, availability, security practices or legality. Any interaction you
+    have with a third party is solely between you and that third party.
+  </p>
+  <p>
+    You are responsible for making sure that accessing a stream is lawful where you live. If you are unsure, use an
+    authorised broadcaster or licensed service instead.
+  </p>
+
+  <h2>4. Schedule and information accuracy</h2>
+  <p>
+    We work to keep schedules, start times and statuses accurate and current, but information comes from external feeds
+    and can change without notice. Dates, times, participants, venues and stream sources may be incomplete, delayed or
+    incorrect. Always check with the official league, team or broadcaster before relying on an event detail for a
+    decision.
+  </p>
+
+  <h2>5. Intellectual property</h2>
+  <p>
+    The StreamEast name, site design, original text and graphics are owned by or licensed to StreamEast and are
+    protected by applicable law. League names, team names, logos and trademarks belong to their respective owners and
+    are used for identification and informational purposes only. Nothing in these Terms grants you a licence to use
+    those marks. If you believe content on the site infringes your copyright, follow our <a href="/dmca/">DMCA Policy</a>.
+  </p>
+
+  <h2>6. Disclaimers</h2>
+  <p>
+    The site is provided on an “as is” and “as available” basis to the fullest extent permitted by law. We do not
+    warrant that the site will be uninterrupted, error-free, secure or free of harmful components, or that any stream
+    or source will work. We disclaim all implied warranties, including merchantability, fitness for a particular
+    purpose and non-infringement, to the extent permitted by law. Some jurisdictions do not allow certain exclusions,
+    so parts of this section may not apply to you.
+  </p>
+
+  <h2>7. Limitation of liability</h2>
+  <p>
+    To the fullest extent permitted by law, StreamEast and its owners, editors and contributors will not be liable for
+    any indirect, incidental, special, consequential or punitive damages, or for any loss of data, profits, revenue or
+    goodwill arising from your use of, or inability to use, the site or any third-party service. Nothing in these Terms
+    limits liability that cannot be limited by law.
+  </p>
+
+  <h2>8. Indemnity</h2>
+  <p>
+    You agree to indemnify and hold harmless StreamEast and its owners, editors and contributors from claims, losses,
+    liabilities and reasonable expenses arising from your misuse of the site or breach of these Terms or applicable
+    law, to the extent permitted by law.
+  </p>
+
+  <h2>9. Changes to the service or these Terms</h2>
+  <p>
+    We may add, change, suspend or discontinue parts of the site at any time. We may also update these Terms; the
+    “Last updated” date shows the current version. Continued use of the site after changes are posted means you accept
+    the revised Terms.
+  </p>
+
+  <h2>10. Severability and entire agreement</h2>
+  <p>
+    If any provision of these Terms is found unenforceable, the remaining provisions will continue in effect. These
+    Terms, together with the Privacy Policy and DMCA Policy, form the entire agreement between you and StreamEast about
+    use of the site.
+  </p>
+
+  <h2>11. Contact</h2>
+  <p>
+    Questions about these Terms can be sent to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. For copyright
+    complaints, use the process in our <a href="/dmca/">DMCA Policy</a>.
+  </p>
+
+  <p class="legal-note">
+    These Terms are provided for transparency and do not constitute legal advice. They should be reviewed by a qualified
+    lawyer for your jurisdiction before launch.
+  </p>
+</LegalLayout>

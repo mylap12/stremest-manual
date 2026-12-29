@@ -1,0 +1,100 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import LeagueGrid from "../../components/LeagueGrid.astro";
+import { LEAGUES } from "../../lib/leagues";
+import { baseNodes, breadcrumbNode, itemListNode, webPageNode, type Crumb } from "../../lib/schema";
+import { canonicalUrl, SITE } from "../../lib/site";
+
+const path = "/league/";
+const canonical = canonicalUrl(path);
+const title = "All Leagues & Sports Schedules | StreamEast";
+const description =
+  "Explore every StreamEast league page: NFL, NBA, NHL, MLB, college football and basketball, soccer, UFC & MMA, boxing, WWE, AEW, F1, WNBA, golf and tennis.";
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Leagues", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const list = itemListNode(
+  LEAGUES.map((league) => ({ name: `${league.name} schedule`, href: `/league/${league.slug}/` })),
+  canonical,
+  "StreamEast leagues and sports"
+);
+const webpage = webPageNode({
+  type: "CollectionPage",
+  canonical,
+  name: title,
+  description,
+  breadcrumb,
+  mainEntity: { "@id": list["@id"] as string }
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage, list];
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} currentPath={path}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="page-hero__copy">
+        <p class="eyebrow eyebrow--red">Sports directory</p>
+        <h1>All Leagues &amp; Sports Schedules</h1>
+        <p class="page-hero__lead">
+          Pick a league to open its dedicated schedule board. Every page shows live, upcoming and recently finished
+          events in Eastern Time, with local league logos and links to each match page.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="all-leagues-title">
+    <div class="container">
+      <h2 class="sr-only" id="all-leagues-title">All StreamEast league pages</h2>
+      <LeagueGrid leagues={LEAGUES} labelledBy="all-leagues-title" />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="league-how-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <p class="eyebrow eyebrow--red">How it works</p>
+        <h2 id="league-how-title">One page per sport, one page per match</h2>
+        <p class="section-head__lead">
+          League pages are permanent, bookmarkable addresses. Match pages are generated from the ReedStreams schedule
+          feed, so the links you see always point to a real event.
+        </p>
+      </div>
+      <div class="info-cards">
+        <div class="info-card">
+          <span class="info-card__num">01</span>
+          <h3>Fixed league pages</h3>
+          <p>
+            NFL, NBA, NHL, MLB, College Football, Soccer, UFC &amp; MMA, Boxing, WWE, F1, WNBA, NCAAB, AEW, Golf,
+            Tennis and More Sports each live at their own permanent URL.
+          </p>
+        </div>
+        <div class="info-card">
+          <span class="info-card__num">02</span>
+          <h3>Live schedule boards</h3>
+          <p>
+            Filter by Live, Upcoming or Final, search for a team, and let the board refresh in the background. All
+            times are shown in Eastern Time so kickoffs are easy to compare.
+          </p>
+        </div>
+        <div class="info-card">
+          <span class="info-card__num">03</span>
+          <h3>Direct match pages</h3>
+          <p>
+            Every event links to a fast match page with its start time, venue where supplied, local team crests and a
+            player with backup servers when they are available.
+          </p>
+        </div>
+      </div>
+      <div class="center-actions">
+        <a class="btn btn--red" href="/live/">Browse live sports</a>
+        <a class="btn btn--outline" href="/schedule/">Open the full schedule</a>
+        <a class="btn btn--outline" href={SITE.community.telegram} target="_blank" rel="noopener noreferrer">Join Telegram</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

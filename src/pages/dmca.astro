@@ -1,0 +1,128 @@
+---
+import LegalLayout from "../layouts/LegalLayout.astro";
+import { baseNodes, breadcrumbNode, webPageNode, type Crumb } from "../lib/schema";
+import { canonicalUrl, LEGAL_LAST_UPDATED, SITE } from "../lib/site";
+
+const path = "/dmca/";
+const canonical = canonicalUrl(path);
+const title = "DMCA Policy & Copyright Takedown Process | StreamEast";
+const description =
+  "StreamEast's DMCA policy explains how copyright owners can send a takedown notice, what information to include and how counter-notices are handled.";
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "DMCA Policy", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const webpage = webPageNode({
+  type: "WebPage",
+  canonical,
+  name: title,
+  description,
+  dateModified: LEGAL_LAST_UPDATED,
+  breadcrumb
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage];
+const updatedLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  year: "numeric",
+  month: "long",
+  day: "numeric"
+}).format(new Date(`${LEGAL_LAST_UPDATED}T00:00:00Z`));
+---
+
+<LegalLayout
+  title={title}
+  description={description}
+  path={path}
+  h1="DMCA Policy"
+  lead="StreamEast respects copyright law. This page explains how rights holders can report allegedly infringing material and how we respond."
+  updatedLabel={updatedLabel}
+  crumbs={crumbs}
+  schemaNodes={schemaNodes}
+>
+  <p class="legal-intro">
+    StreamEast operates a sports schedule and streaming guide. We do not host, upload, store or control the video
+    streams that may be embedded or linked through third-party providers. Our role is to list event information and
+    make third-party sources available through the player. We nevertheless take copyright complaints seriously and
+    will review and act on valid notices.
+  </p>
+
+  <h2>1. Designated DMCA contact</h2>
+  <p>
+    Written notices of claimed copyright infringement should be sent to our designated DMCA contact:
+  </p>
+  <div class="legal-callout">
+    <p><strong>StreamEast Copyright / DMCA Contact</strong></p>
+    <p>Email: <a href={`mailto:${SITE.email}?subject=DMCA%20Notice`}>{SITE.email}</a></p>
+    <p>Subject line: <strong>DMCA Notice</strong></p>
+  </div>
+  <p>
+    Email is the fastest method. Notices sent through Telegram or Discord are not treated as formal DMCA notices. If
+    you need to send a notice by post, email us first for the current postal address before shipping anything.
+  </p>
+
+  <h2>2. What a takedown notice should include</h2>
+  <p>To help us process your request promptly, a DMCA notice should contain all of the following:</p>
+  <ol>
+    <li>A physical or electronic signature of the copyright owner or a person authorised to act on their behalf.</li>
+    <li>Identification of the copyrighted work you say has been infringed. If a single notice covers multiple works, provide a representative list.</li>
+    <li>
+      Identification of the specific material you say is infringing, with enough information for us to locate it — for
+      example, the exact StreamEast page URL and, where relevant, the name of the third-party player or source.
+    </li>
+    <li>Your name, mailing address, telephone number and email address so we can contact you.</li>
+    <li>
+      A statement that you have a good-faith belief that the disputed use is not authorised by the copyright owner, its
+      agent or the law.
+    </li>
+    <li>
+      A statement, made under penalty of perjury, that the information in your notice is accurate and that you are the
+      copyright owner or authorised to act on behalf of the owner.
+    </li>
+  </ol>
+
+  <h2>3. How we respond</h2>
+  <p>
+    When we receive a substantially complete notice, we aim to review it promptly. Depending on the circumstances, we
+    may remove or disable access to the identified listing or link on StreamEast, contact the provider of the embedded
+    source, or ask you for clarification if the notice does not let us identify the material. Because StreamEast does
+    not host third-party video, removing a listing here does not remove content from a third-party provider’s own site;
+    you may need to contact that provider directly.
+  </p>
+
+  <h2>4. Counter-notices</h2>
+  <p>
+    If you believe material was removed or disabled by mistake or misidentification, you may send a counter-notice to{' '}
+    <a href={`mailto:${SITE.email}?subject=DMCA%20Counter-Notice`}>{SITE.email}</a> with “DMCA Counter-Notice” in the
+    subject line. A counter-notice should include your signature, identification of the removed material and its former
+    location, a statement under penalty of perjury that you have a good-faith belief the material was removed by mistake
+    or misidentification, and your name, address and telephone number together with consent to the jurisdiction of the
+    appropriate federal court. We may forward a valid counter-notice to the original complainant and restore the
+    material if they do not notify us of legal action within the time required by law.
+  </p>
+
+  <h2>5. Repeat infringers</h2>
+  <p>
+    In appropriate circumstances, StreamEast will terminate or restrict access for users or sources that are the
+    subject of repeated valid infringement notices.
+  </p>
+
+  <h2>6. Misrepresentation warning</h2>
+  <p>
+    Under 17 U.S.C. § 512(f) and similar laws, a person who knowingly makes a material misrepresentation in a takedown
+    notice or counter-notice may be liable for damages, including costs and attorneys’ fees. Please make sure your
+    notice is accurate and that you have the right to submit it.
+  </p>
+
+  <h2>7. Other legal concerns</h2>
+  <p>
+    If your concern is not about copyright — for example, a privacy issue, a trademark complaint or a problem with a
+    listing’s accuracy — email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and describe the issue. For general
+    support, see our <a href="/contact/">contact page</a>.
+  </p>
+
+  <p class="legal-note">
+    This policy is provided for transparency and does not constitute legal advice. StreamEast may update this page as
+    its processes or legal requirements change.
+  </p>
+</LegalLayout>

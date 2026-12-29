@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.netlify/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# Source Word documents are local backups only; the homepage article is
+# permanently stored in src/data/home-article.json.
+*.docx
+~$*.docx
+
+# Generated from site.settings.yml by `npm run settings:sync` (never edit by hand)
+/src/generated/
+/public/CNAME
+/public/robots.txt

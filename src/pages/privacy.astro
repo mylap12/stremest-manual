@@ -1,0 +1,233 @@
+---
+import LegalLayout from "../layouts/LegalLayout.astro";
+import { baseNodes, breadcrumbNode, webPageNode, type Crumb } from "../lib/schema";
+import { canonicalUrl, LEGAL_LAST_UPDATED, SITE, SITE_FLAGS } from "../lib/site";
+
+const path = "/privacy/";
+const canonical = canonicalUrl(path);
+const title = "Privacy Policy | StreamEast";
+const description = `Read the StreamEast Privacy Policy to understand what information is processed when you visit ${SITE.host}, use the schedule or play a third-party stream.`;
+const { popunder, histats, customScripts, hasThirdPartyScripts } = SITE_FLAGS;
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Privacy Policy", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const webpage = webPageNode({
+  type: "WebPage",
+  canonical,
+  name: title,
+  description,
+  dateModified: LEGAL_LAST_UPDATED,
+  breadcrumb
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage];
+const updatedLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  year: "numeric",
+  month: "long",
+  day: "numeric"
+}).format(new Date(`${LEGAL_LAST_UPDATED}T00:00:00Z`));
+---
+
+<LegalLayout
+  title={title}
+  description={description}
+  path={path}
+  h1="Privacy Policy"
+  lead="This policy explains what information is processed when you visit StreamEast, what third parties are involved and the choices you have."
+  updatedLabel={updatedLabel}
+  crumbs={crumbs}
+  schemaNodes={schemaNodes}
+>
+  <p class="legal-intro">
+    StreamEast (“StreamEast”, “we”, “us” or “our”) operates {SITE.host}. We want this policy to be easy to read, so we
+    have described the actual ways information is handled on the site rather than using broad boilerplate.
+  </p>
+
+  <h2>1. Information we collect</h2>
+  <p><strong>We do not require an account.</strong> You can browse league pages, schedules and match pages without registering or submitting a form.</p>
+  <ul>
+    <li>
+      <strong>Technical data from hosting.</strong> The site is served as a static website through GitHub Pages. Like
+      most web hosts, GitHub may process technical information such as your IP address, browser type, requested pages,
+      referring page, timestamps and security logs in order to deliver and protect the service. We do not receive or
+      use that data to identify individual visitors.
+    </li>
+    <li>
+      <strong>Information you send us.</strong> If you email us, we receive your email address, the contents of your
+      message and anything you attach. If you contact us through Telegram or Discord, those platforms process the
+      information according to their own policies, and we see what you choose to share with us there.
+    </li>
+    <li>
+      <strong>Schedule and player requests.</strong> To show live status and available sources, your browser requests
+      public schedule and stream data from third-party providers. Those requests necessarily disclose your IP address
+      and basic request information (such as your browser’s user agent and the page origin) to those providers.
+    </li>
+    {
+      hasThirdPartyScripts && (
+        <li>
+          <strong>Analytics and advertising data.</strong> When analytics or advertising scripts are active on the site,
+          those third-party services may collect technical and usage information about your visit as described in
+          Section 2 below.
+        </li>
+      )
+    }
+  </ul>
+
+  <h2>2. Cookies and tracking</h2>
+  {
+    !hasThirdPartyScripts ? (
+      <p>
+        The StreamEast site itself does not set advertising cookies, run analytics scripts or store tracking identifiers
+        in your browser. We do not use Google Analytics, advertising pixels or cross-site tracking on this site.
+      </p>
+    ) : (
+      <>
+        {histats && (
+          <p>
+            <strong>Histats analytics.</strong> We use Histats, a third-party visitor statistics service, to understand
+            how the site is used. Histats may set cookies or similar identifiers in your browser and collect information
+            such as your IP address, browser and device details, pages viewed, referring page, approximate location and
+            time of visit. Histats processes that information under its own privacy policy.
+          </p>
+        )}
+        {popunder && (
+          <p>
+            <strong>Pop-under and display advertising.</strong> We work with third-party advertising partners that may
+            show pop-under or other ads when you interact with the site. Those partners may set cookies or similar
+            identifiers, collect device, network and usage information, and use it to deliver, measure or personalise
+            advertising, subject to your choices and their own privacy policies.
+          </p>
+        )}
+        {customScripts && (
+          <p>
+            <strong>Additional scripts.</strong> We may also load other third-party tools (for example consent, embedded
+            widget or site-verification scripts) that can process technical information such as your IP address, browser
+            details and the pages you request, according to their own privacy policies.
+          </p>
+        )}
+        <p>
+          You can control cookies and similar technologies through your browser settings and any consent tool shown on
+          the site. Blocking some scripts may affect how parts of the site work.
+        </p>
+      </>
+    )
+  }
+  <p>
+    Third-party services you choose to use may set cookies or local storage. For example, opening Telegram or Discord
+    takes you to their platforms, and pressing “Watch stream” loads an embedded player from an external streaming
+    provider. Those providers may set their own cookies or similar technologies and process your device and network
+    information. We do not control their cookies; review their policies before using them.
+  </p>
+
+  <h2>3. How we use information</h2>
+  <p>We use the limited information described above only to:</p>
+  <ul>
+    <li>operate, deliver, maintain and secure the website;</li>
+    <li>respond to enquiries, corrections, privacy requests and legal notices;</li>
+    <li>understand and fix reported problems with a page or player;</li>
+    <li>comply with applicable legal obligations and enforce our <a href="/terms/">Terms of Use</a>.</li>
+  </ul>
+  {
+    hasThirdPartyScripts ? (
+      <p>
+        We do not sell personal information. Information collected by enabled third-party analytics or advertising
+        scripts is used only as described in Section 2 and in the relevant provider’s privacy policy; where required, we
+        rely on your consent.
+      </p>
+    ) : (
+      <p>We do not sell personal information, and we do not use it for behavioural advertising on this website.</p>
+    )
+  }
+
+  <h2>4. Third-party services and links</h2>
+  <p>The site relies on and links to services operated by other companies, including:</p>
+  <ul>
+    <li><strong>GitHub Pages</strong> — static hosting and content delivery;</li>
+    <li><strong>ReedStreams and independent stream providers</strong> — schedule data, stream resolution and embedded video playback;</li>
+    <li><strong>Telegram and Discord</strong> — community channels and support;</li>
+    <li><strong>Your email provider</strong> — delivery of messages sent to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</li>
+    {histats && <li><strong>Histats</strong> — visitor analytics and statistics;</li>}
+    {
+      popunder && (
+        <li>
+          <strong>Third-party advertising partners</strong> — pop-under and display advertising delivery, measurement and
+          personalisation;
+        </li>
+      )
+    }
+    {
+      customScripts && (
+        <li>
+          <strong>Additional third-party tools</strong> — other scripts enabled in the site settings, such as consent,
+          embedded widget or verification services.
+        </li>
+      )
+    }
+  </ul>
+  <p>
+    These services have their own privacy policies and terms, which we encourage you to read. We are not responsible
+    for the privacy practices or content of third-party sites and players.
+  </p>
+
+  <h2>5. Legal bases (EEA and UK visitors)</h2>
+  <p>
+    Where data protection law requires a legal basis, we rely on our legitimate interests in operating and securing the
+    website and responding to messages, on consent where you choose to contact us or load a third-party player
+    {
+      hasThirdPartyScripts
+        ? ", on consent or our legitimate interests where analytics or advertising scripts are used as permitted by law and described in Section 2"
+        : ""
+    }, and on compliance with legal obligations where applicable. You may withdraw consent at any time by not using the
+    relevant feature or by adjusting your cookie or browser settings.
+  </p>
+
+  <h2>6. Retention</h2>
+  <p>
+    We keep correspondence only for as long as needed to answer the request and meet legal or record-keeping
+    obligations. Hosting logs are retained according to GitHub’s policies. Public schedule data is transient and is
+    refreshed from the feed.
+  </p>
+
+  <h2>7. Security</h2>
+  <p>
+    The site is served over HTTPS and does not store user accounts or payment data. No method of transmission or
+    storage is completely secure, so we cannot guarantee absolute security of information sent over the internet or
+    held by third-party platforms.
+  </p>
+
+  <h2>8. Your rights and choices</h2>
+  <p>
+    Depending on where you live, you may have rights to access, correct, delete or restrict the use of personal
+    information, to object to certain processing, or to request a portable copy. You may also have the right to
+    complain to your local data protection authority. To make a privacy request, email
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with “Privacy Request” in the subject line. We may need to ask
+    for reasonable details to find and verify the information you are asking about.
+  </p>
+
+  <h2>9. Children’s privacy</h2>
+  <p>
+    StreamEast is a general-audience sports information site and is not directed to children under 13 (or the minimum
+    age required in your jurisdiction). We do not knowingly collect personal information from children. If you believe a
+    child has sent us personal information, contact us and we will take appropriate steps to delete it.
+  </p>
+
+  <h2>10. International processing</h2>
+  <p>
+    The providers we use may process data in the United States and other countries. Where required, we rely on
+    appropriate safeguards offered by those providers for cross-border transfers.
+  </p>
+
+  <h2>11. Changes to this policy</h2>
+  <p>
+    We may update this policy when the site, our providers or the law changes. The “Last updated” date at the top of
+    this page shows the latest revision. Material changes will be reflected clearly on this page.
+  </p>
+
+  <h2>12. Contact</h2>
+  <p>
+    For privacy questions or requests, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. For copyright matters,
+    please use the process described in our <a href="/dmca/">DMCA Policy</a>.
+  </p>
+</LegalLayout>

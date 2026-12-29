@@ -1,0 +1,5 @@
+---
+// Legacy V1 player URL (/player/?id=...). Match links are now canonical pages at
+// /matches/..., so send old player links to the full schedule to pick the event.
+return Astro.redirect("/schedule/", 301);
+---

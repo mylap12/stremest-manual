@@ -1,0 +1,172 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import LeagueGrid from "../../components/LeagueGrid.astro";
+import ScheduleBoard from "../../components/ScheduleBoard.astro";
+import { getMatchesData } from "../../lib/data.server";
+import { getLeague, LEAGUES, LEAGUE_ALIASES, type LeagueSlug } from "../../lib/leagues";
+import { baseNodes, breadcrumbNode, leagueItemList, webPageNode, type Crumb } from "../../lib/schema";
+import { canonicalUrl, SITE } from "../../lib/site";
+import { sortMatches } from "../../lib/normalize";
+
+export function getStaticPaths() {
+  return [
+    ...LEAGUES.map((league) => ({
+      params: { slug: league.slug },
+      props: { leagueSlug: league.slug, redirectTo: null as LeagueSlug | null }
+    })),
+    ...LEAGUE_ALIASES.map((alias) => ({
+      params: { slug: alias.alias },
+      props: { leagueSlug: alias.target, redirectTo: alias.target as LeagueSlug | null }
+    }))
+  ];
+}
+
+const { leagueSlug, redirectTo } = Astro.props as { leagueSlug: LeagueSlug; redirectTo: LeagueSlug | null };
+
+if (redirectTo) {
+  return Astro.redirect(`/league/${redirectTo}/`, 301);
+}
+
+const league = getLeague(leagueSlug);
+const { matches, fetchedAt } = await getMatchesData();
+const now = Date.now();
+const leagueMatches = sortMatches(
+  matches.filter((match) => match.leagueSlug === league.slug),
+  now
+);
+
+const path = `/league/${league.slug}/`;
+const canonical = canonicalUrl(path);
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Leagues", href: "/league/" },
+  { name: league.name, href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const list = leagueItemList(leagueMatches, canonical, `${league.name} schedule on StreamEast`);
+const webpage = webPageNode({
+  type: "CollectionPage",
+  canonical,
+  name: league.title,
+  description: league.description,
+  dateModified: new Date(fetchedAt).toISOString().slice(0, 10),
+  breadcrumb,
+  mainEntity: { "@id": list["@id"] as string }
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage, list];
+
+const currentIndex = LEAGUES.findIndex((item) => item.slug === league.slug);
+const related = Array.from({ length: 8 }, (_, offset) => LEAGUES[(currentIndex + 1 + offset) % LEAGUES.length]).filter(
+  (item) => item.slug !== league.slug
+);
+---
+
+<BaseLayout title={league.title} description={league.description} path={path} schemaNodes={schemaNodes} currentPath={path}>
+  <section class="page-hero page-hero--league">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="league-hero">
+        <div class="league-hero__copy">
+          <p class="eyebrow eyebrow--red">{league.sport} · Schedule &amp; streams</p>
+          <h1>{league.h1}</h1>
+          <p class="league-hero__lead">{league.intro[0]}</p>
+          <div class="league-hero__actions">
+            <a class="btn btn--red" href="#schedule">View {league.shortLabel} schedule</a>
+            <a class="btn btn--outline" href="/live/">All live sports</a>
+          </div>
+        </div>
+        <div class="league-hero__badge" aria-hidden="true">
+          <span class="league-hero__ring"></span>
+          <img src={league.logo} alt="" width="140" height="140" fetchpriority="high" decoding="async" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="schedule" aria-label={`${league.name} schedule`}>
+    <div class="container">
+      <ScheduleBoard
+        mode="league"
+        league={league}
+        matches={matches}
+        fetchedAt={fetchedAt}
+        emptyTitle={league.emptyTitle}
+        emptyText={league.emptyText}
+      />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="league-about-title">
+    <div class="container league-about">
+      <div class="prose">
+        <p class="eyebrow eyebrow--red">Good to know</p>
+        <h2 id="league-about-title">About the {league.name} schedule on StreamEast</h2>
+        <p>{league.intro[1]}</p>
+        <div class="fact-grid">
+          {
+            league.facts.map((fact) => (
+              <div class="fact-card">
+                <span class="fact-card__label">{fact.label}</span>
+                <strong class="fact-card__value">{fact.value}</strong>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <aside class="league-side">
+        <div class="side-card">
+          <p class="side-card__title">Schedule notes</p>
+          <ul class="side-card__list">
+            <li>All start times are shown in Eastern Time (ET).</li>
+            <li>Live, Upcoming and Final tabs update as the feed changes.</li>
+            <li>Choose a match to see its player and available servers.</li>
+            <li>Team logos are stored locally for faster loading.</li>
+          </ul>
+          <a class="side-card__link" href="/schedule/">See every sport <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="side-card side-card--red">
+          <p class="side-card__title">Stream updates</p>
+          <p>Join the community channels for schedule changes and stream notices.</p>
+          <div class="side-card__actions">
+            <a class="btn btn--white btn--sm" href={SITE.community.telegram} target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a class="btn btn--white-outline btn--sm" href={SITE.community.discord} target="_blank" rel="noopener noreferrer">Discord</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="league-faq-title">
+    <div class="container narrow">
+      <div class="section-head section-head--center">
+        <p class="eyebrow eyebrow--red">Questions</p>
+        <h2 id="league-faq-title">{league.navLabel} FAQ</h2>
+      </div>
+      <div class="faq-list">
+        {
+          league.faqs.map((faq) => (
+            <div class="faq-item">
+              <h3 class="faq-item__q">{faq.q}</h3>
+              <div class="faq-item__a"><p>{faq.a}</p></div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="more-leagues-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow eyebrow--red">Keep exploring</p>
+          <h2 id="more-leagues-title">More leagues &amp; sports</h2>
+        </div>
+        <a class="text-link" href="/league/">All leagues <span aria-hidden="true">→</span></a>
+      </div>
+      <LeagueGrid leagues={related} labelledBy="more-leagues-title" />
+    </div>
+  </section>
+</BaseLayout>

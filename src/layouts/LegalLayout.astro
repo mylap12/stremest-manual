@@ -1,0 +1,61 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import type { Crumb, SchemaNode } from "../lib/schema";
+import { SITE } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  h1: string;
+  eyebrow?: string;
+  lead: string;
+  updatedLabel: string;
+  crumbs: Crumb[];
+  schemaNodes: SchemaNode[];
+}
+
+const { title, description, path, h1, eyebrow = "Legal", lead, updatedLabel, crumbs, schemaNodes } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} currentPath={path}>
+  <section class="page-hero page-hero--compact">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="page-hero__copy">
+        <p class="eyebrow eyebrow--red">{eyebrow}</p>
+        <h1>{h1}</h1>
+        <p class="page-hero__lead">{lead}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container legal-layout">
+      <article class="prose legal-prose">
+        <slot />
+      </article>
+      <aside class="legal-side">
+        <div class="side-card">
+          <p class="side-card__title">Document info</p>
+          <p class="legal-side__updated">Last updated: <strong>{updatedLabel}</strong></p>
+          <p class="legal-side__note">
+            This document applies to {SITE.host}. Questions? Email
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+          </p>
+          <a class="side-card__link" href="/contact/">Contact StreamEast <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="side-card side-card--league">
+          <p class="side-card__title">Related pages</p>
+          <ul class="side-card__list side-card__list--links">
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/dmca/">DMCA Policy</a></li>
+            <li><a href="/terms/">Terms of Use</a></li>
+            <li><a href="/about/">About StreamEast</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

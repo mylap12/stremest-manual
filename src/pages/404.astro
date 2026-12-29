@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { FEATURED_LEAGUES } from "../lib/leagues";
+import { baseNodes, webPageNode } from "../lib/schema";
+import { canonicalUrl, LEGAL_LAST_UPDATED } from "../lib/site";
+
+const title = "Page Not Found (404) | StreamEast";
+const description = "The page you requested could not be found. Browse live sports, upcoming games or the StreamEast league directory.";
+const canonical = canonicalUrl("/404.html");
+const webpage = webPageNode({ canonical, name: title, description, dateModified: LEGAL_LAST_UPDATED });
+const schemaNodes = [...baseNodes(), webpage];
+---
+
+<BaseLayout title={title} description={description} path={canonical} schemaNodes={schemaNodes} noindex currentPath="/404.html">
+  <section class="error-page">
+    <div class="container error-page__inner">
+      <p class="error-page__code" aria-hidden="true">404</p>
+      <p class="eyebrow eyebrow--red">Off the field</p>
+      <h1>This page could not be found</h1>
+      <p class="error-page__lead">
+        The match may have finished and left the schedule, or the link might be incorrect. Try one of these instead:
+      </p>
+      <p class="error-page__check" data-notfound-match hidden>Checking the live schedule for this match…</p>
+      <div class="error-page__actions">
+        <a class="btn btn--red btn--lg" href="/">Back to home</a>
+        <a class="btn btn--outline btn--lg" href="/live/">Live now</a>
+        <a class="btn btn--outline btn--lg" href="/schedule/">Full schedule</a>
+        <a class="btn btn--outline btn--lg" href="/search/">Search</a>
+      </div>
+      <div class="error-page__leagues">
+        <p class="error-page__label">Popular leagues</p>
+        <div class="quick-nav__links">
+          {
+            FEATURED_LEAGUES.filter((league) => league.slug !== "other").map((league) => (
+              <a class="quick-nav__link" href={`/league/${league.slug}/`}>{league.name}</a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { fetchLiveMatches, fetchSnapshotMatches } from "../lib/client-data";
+  import type { Match } from "../lib/normalize";
+  import { matchPath } from "../lib/slug";
+
+  // Recovery for /matches/... links whose static page was not built yet (late
+  // additions, reschedules or delayed builds). The live schedule is checked,
+  // then the build snapshot, and the visitor is forwarded to the fallback
+  // player; built pages never reach 404.
+  const note = document.querySelector<HTMLElement>("[data-notfound-match]");
+  if (/^\/matches\//u.test(window.location.pathname)) {
+    if (note) note.hidden = false;
+    const wanted = window.location.pathname.endsWith("/")
+      ? window.location.pathname
+      : `${window.location.pathname}/`;
+    void (async () => {
+      let match: Match | undefined;
+      try {
+        const live = await fetchLiveMatches(9000);
+        match = live.find((item) => matchPath(item) === wanted);
+      } catch {
+        // Fall through to the build snapshot below.
+      }
+      if (!match) {
+        const snapshot = await fetchSnapshotMatches();
+        match = snapshot.find((item) => matchPath(item) === wanted);
+      }
+      if (match) {
+        window.location.replace(`/watch/?id=${encodeURIComponent(match.id)}`);
+      } else if (note) {
+        note.hidden = true;
+      }
+    })();
+  }
+</script>

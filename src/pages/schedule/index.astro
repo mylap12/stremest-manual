@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ScheduleBoard from "../../components/ScheduleBoard.astro";
+import { getMatchesData } from "../../lib/data.server";
+import { baseNodes, breadcrumbNode, leagueItemList, webPageNode, type Crumb } from "../../lib/schema";
+import { canonicalUrl } from "../../lib/site";
+
+const path = "/schedule/";
+const canonical = canonicalUrl(path);
+const title = "Live & Upcoming Sports Schedule | StreamEast";
+const description =
+  "Browse every live and upcoming game on StreamEast in one schedule. Filter by status, search for a team and pick a match for stream sources and start times in ET.";
+const { matches, fetchedAt } = await getMatchesData();
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Schedule", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const list = leagueItemList(matches, canonical, "Full StreamEast sports schedule");
+const webpage = webPageNode({
+  type: "CollectionPage",
+  canonical,
+  name: title,
+  description,
+  dateModified: new Date(fetchedAt).toISOString().slice(0, 10),
+  breadcrumb,
+  mainEntity: { "@id": list["@id"] as string }
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage, list];
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} currentPath={path}>
+  <section class="page-hero page-hero--compact">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="page-hero__copy">
+        <p class="eyebrow eyebrow--red">Every sport · One board</p>
+        <h1>Live &amp; Upcoming Sports Schedule</h1>
+        <p class="page-hero__lead">
+          Every event currently in the StreamEast schedule feed, from the NFL and NBA to soccer, UFC &amp; MMA and
+          more. Filter by status, search for a team or event, and select any card to open its match page.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Full sports schedule">
+    <div class="container">
+      <ScheduleBoard mode="all" matches={matches} fetchedAt={fetchedAt} />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="schedule-notes-title">
+    <div class="container narrow prose">
+      <p class="eyebrow eyebrow--red">Reading the board</p>
+      <h2 id="schedule-notes-title">How the StreamEast schedule works</h2>
+      <p>
+        Every start time is converted to Eastern Time (ET). Live events appear first, followed by upcoming games in
+        chronological order and recently finished events. The board refreshes on its own while the page is open, and
+        the Refresh button lets you request the latest feed immediately.
+      </p>
+      <p>
+        Looking for one sport instead? Use the <a href="/league/">league directory</a> to open a dedicated page such as
+        <a href="/league/nba/">NBA</a>, <a href="/league/nfl/">NFL</a> or <a href="/league/soccer/">Soccer</a>, or jump
+        straight to <a href="/live/">live sports</a> and <a href="/upcoming/">upcoming games</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

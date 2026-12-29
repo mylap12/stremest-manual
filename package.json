@@ -1,0 +1,39 @@
+{
+  "name": "streameast-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "StreamEast V2 — static sports schedules, live match pages and streaming guide built with Astro for GitHub Pages.",
+  "scripts": {
+    "settings:sync": "node scripts/prepare-settings.mjs",
+    "settings:check": "node scripts/prepare-settings.mjs --check",
+    "predev": "node scripts/prepare-settings.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/prepare-settings.mjs",
+    "build": "astro build && node scripts/postbuild.mjs && node scripts/validate-site.mjs",
+    "preview": "astro preview",
+    "precheck": "node scripts/prepare-settings.mjs",
+    "check": "astro check",
+    "pretest": "node scripts/prepare-settings.mjs",
+    "test": "vitest run",
+    "pretest:watch": "node scripts/prepare-settings.mjs",
+    "test:watch": "vitest",
+    "validate:site": "node scripts/validate-site.mjs",
+    "validate:sitemap": "node scripts/postbuild.mjs",
+    "snapshot:update": "node scripts/update-snapshot.mjs",
+    "qa:visual": "node scripts/qa-visual.mjs",
+    "qa:functional": "node scripts/qa-functional.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@types/node": "^24.10.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}

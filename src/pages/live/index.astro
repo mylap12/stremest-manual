@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ScheduleBoard from "../../components/ScheduleBoard.astro";
+import { getMatchesData } from "../../lib/data.server";
+import { matchStatus } from "../../lib/format";
+import { baseNodes, breadcrumbNode, leagueItemList, webPageNode, type Crumb } from "../../lib/schema";
+import { canonicalUrl } from "../../lib/site";
+
+const path = "/live/";
+const canonical = canonicalUrl(path);
+const title = "Live Sports Streams & Games Right Now | StreamEast";
+const description =
+  "See which games are live right now on StreamEast. Follow live NFL, NBA, NHL, MLB, soccer, UFC & MMA and more with updated status and match stream sources.";
+const { matches, fetchedAt } = await getMatchesData();
+const liveMatches = matches.filter((match) => matchStatus(match, Date.now()) === "live");
+const crumbs: Crumb[] = [
+  { name: "Home", href: "/" },
+  { name: "Live", href: path }
+];
+const breadcrumb = breadcrumbNode(crumbs, canonical);
+const list = leagueItemList(liveMatches, canonical, "Live sports on StreamEast");
+const webpage = webPageNode({
+  type: "CollectionPage",
+  canonical,
+  name: title,
+  description,
+  dateModified: new Date(fetchedAt).toISOString().slice(0, 10),
+  breadcrumb,
+  mainEntity: { "@id": list["@id"] as string }
+});
+const schemaNodes = [...baseNodes({ breadcrumb }), webpage, list];
+---
+
+<BaseLayout title={title} description={description} path={path} schemaNodes={schemaNodes} currentPath={path}>
+  <section class="page-hero page-hero--compact">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <div class="page-hero__copy">
+        <p class="eyebrow eyebrow--red"><span class="live-dot" aria-hidden="true"></span> Happening now</p>
+        <h1>Live Sports &amp; Games Right Now</h1>
+        <p class="page-hero__lead">
+          This board shows only events that are currently in progress according to the schedule feed. Pick any live
+          match to open its player, switch between available servers and follow the action.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Live sports now">
+    <div class="container">
+      <ScheduleBoard
+        mode="live"
+        matches={matches}
+        fetchedAt={fetchedAt}
+        showTabs={false}
+        emptyTitle="No games are live right now"
+        emptyText="Nothing is in progress at this moment. Check the Upcoming page for the next start times, or browse the full schedule."
+      />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="live-notes-title">
+    <div class="container narrow prose">
+      <p class="eyebrow eyebrow--red">Good to know</p>
+      <h2 id="live-notes-title">What counts as live on StreamEast?</h2>
+      <p>
+        A game is marked live from its scheduled start time until its estimated end time, or until the feed reports
+        that it has finished. The status is refreshed automatically while this tab is open, so a finished game drops
+        off the live board without a page reload.
+      </p>
+      <p>
+        If a stream is slow or unavailable, open the match page and try another listed server. For updates between
+        visits, follow StreamEast on Telegram or Discord from the footer, or go back to the
+        <a href="/schedule/">full schedule</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
